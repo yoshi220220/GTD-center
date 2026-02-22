@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>GTD Center</title>
 <link rel="icon" href="fabicon.png" type="image/png">
-
 <style>
 :root {
   --bg: #0f172a;
@@ -24,7 +23,6 @@ body {
   color: var(--text);
   font-family: 'Segoe UI', sans-serif;
 }
-
 
 .logo-container {
   position: fixed;
@@ -52,7 +50,6 @@ header {
   flex-wrap: wrap;
 }
 
-
 .section {
   flex: 1 1 400px;
   background: var(--panel);
@@ -77,18 +74,18 @@ header {
   color: #fff;
 }
 
-.map-container {
-  margin-top: 10px;
-  border-radius: 12px;
-  overflow: hidden;
-}
-
+.ai-msg { background: #334155; }
 .scale-1-2 { background: #3b82f6; }
 .scale-3-4 { background: #facc15; color: #000; }
 .scale-5 { background: #fb923c; color: #000; }
 .scale-6 { background: #f87171; }
 .scale-7 { background: #b91c1c; }
-.ai-msg { background: #334155; }
+
+.map-container {
+  margin-top: 10px;
+  border-radius: 12px;
+  overflow: hidden;
+}
 </style>
 </head>
 
@@ -102,27 +99,69 @@ header {
 <header>news</header>
 
 <div class="container">
-  <!-- 鉄道情報 -->
+  <!-- 左側: お天気情報 -->
   <div class="section">
-    <h2>鉄道情報</h2>
-    <div id="railway">
-      <div class="message ai-msg">※ 鉄道情報はデータベースから取得できます。</div>
+    <h2>お天気情報（東京）</h2>
+    <div id="weather">
+      <div class="message ai-msg">読み込み中...</div>
     </div>
   </div>
 
+  <!-- 左側: ニュース情報 -->
+  <div class="section">
+    <h2>最新ニュース</h2>
+    <div id="news">
+      <div class="message ai-msg">読み込み中...</div>
+    </div>
+  </div>
+
+  <!-- 右側: 地震情報 -->
   <div class="section">
     <h2>最新地震情報</h2>
     <div id="quake">
       <div class="message ai-msg">読み込み中...</div>
     </div>
-    <div id="map" class="map-container">
-
-    </div>
+    <div id="map" class="map-container"></div>
   </div>
 </div>
 
 <script>
+// --- お天気情報（OpenWeatherMap） ---
+fetch("https://api.openweathermap.org/data/2.5/weather?q=Tokyo&units=metric&appid=YOUR_API_KEY&lang=ja")
+.then(res => res.json())
+.then(data => {
+  const temp = data.main.temp;
+  const weather = data.weather[0].description;
+  const humidity = data.main.humidity;
+  document.getElementById("weather").innerHTML = `
+    <div class="message ai-msg">天気: ${weather}</div>
+    <div class="message ai-msg">気温: ${temp}℃</div>
+    <div class="message ai-msg">湿度: ${humidity}%</div>
+  `;
+})
+.catch(() => {
+  document.getElementById("weather").innerHTML = `<div class="message ai-msg">天気情報を取得できませんでした</div>`;
+});
 
+// --- ニュース情報（NewsData.io） ---
+fetch("https://newsdata.io/api/1/news?apikey=YOUR_API_KEY&country=jp&language=ja")
+.then(res => res.json())
+.then(data => {
+  const articles = data.results.slice(0,5);
+  const newsDiv = document.getElementById("news");
+  newsDiv.innerHTML = "";
+  articles.forEach(a => {
+    const div = document.createElement("div");
+    div.className = "message ai-msg";
+    div.textContent = a.title;
+    newsDiv.appendChild(div);
+  });
+})
+.catch(() => {
+  document.getElementById("news").innerHTML = `<div class="message ai-msg">ニュース情報を取得できませんでした</div>`;
+});
+
+// --- 地震情報 ---
 fetch("https://api.p2pquake.net/v2/history?codes=551&limit=1")
 .then(res => res.json())
 .then(data => {
@@ -130,7 +169,6 @@ fetch("https://api.p2pquake.net/v2/history?codes=551&limit=1")
   const maxScale = q.maxScale || (q.hypocenter ? q.hypocenter.scale : "不明");
   const place = q.hypocenter.name || "不明";
   const time = q.time || "不明";
-
 
   let scaleClass = 'ai-msg';
   if (maxScale === "1" || maxScale === "2") scaleClass = "scale-1-2";
@@ -145,7 +183,6 @@ fetch("https://api.p2pquake.net/v2/history?codes=551&limit=1")
     <div class="message ${scaleClass}">発生時刻: ${time}</div>
   `;
 
-
   const mapDiv = document.getElementById("map");
   mapDiv.innerHTML = `
     <iframe
@@ -159,25 +196,8 @@ fetch("https://api.p2pquake.net/v2/history?codes=551&limit=1")
   `;
 })
 .catch(() => {
-  document.getElementById("quake").innerHTML = `
-    <div class="message ai-msg">地震情報を取得できませんでした</div>
-  `;
+  document.getElementById("quake").innerHTML = `<div class="message ai-msg">地震情報を取得できませんでした</div>`;
 });
-
-const railwayData = {
-  "keikyu": "東京～新青森を結ぶ新幹線路線で、国内最速の320km/hで運行しています。",
-  "JR yokosuka line": "東京～新潟を結ぶ路線で、雪対策設備が充実しています。",
-
-};
-
-const railwayDiv = document.getElementById("railway");
-railwayDiv.innerHTML = "";
-for (const key in railwayData) {
-  const div = document.createElement("div");
-  div.className = "message ai-msg";
-  div.textContent = `${key}: ${railwayData[key]}`;
-  railwayDiv.appendChild(div);
-}
 </script>
 
 </body>

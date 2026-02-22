@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Photo Upload Center</title>
+<link rel="icon" href="fabicon.png" type="image/png">
+<style>
+:root {
+  --bg: #c0c1c3;
+  --panel: #1e293b;
+  --text: #f1f5f9;
+  --subtext: #94a3b8;
+  --upload-bg: #d1d5db;
+  --upload-hover: #38bdf8;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Segoe UI', sans-serif;
+}
+
+/* ヘッダー: 高さをロゴに合わせてスッキリ */
+header {
+  width: 100%;
+  height: 70px;
+  padding: 0 20px;
+  background: var(--panel);
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+}
+
+header .photo-text {
+  color: white;
+  font-size: 18px;
+  margin-right: 10px;
+}
+
+header img {
+  width: 60px;
+}
+
+/* メイン */
+#main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  padding: 20px;
+  box-sizing: border-box;
+  width: 100%;
+}
+
+/* ギャラリー */
+#gallery {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  width: 100%;
+  justify-content: center;
+  margin-bottom: 10px;
+}
+
+#gallery img {
+  max-width: 200px;
+  border-radius: 12px;
+  box-shadow: 0 0 8px rgba(0,0,0,0.5);
+}
+
+/* ドロップエリア */
+#uploadArea {
+  width: 100%;
+  max-width: 100%;
+  height: 80px;
+  border: 2px dashed var(--subtext);
+  border-radius: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 10px;
+  margin-bottom: 60px;
+  cursor: pointer;
+  background-color: var(--upload-bg);
+  color: black;
+  box-sizing: border-box;
+  transition: background 0.3s;
+}
+
+#uploadArea.hover {
+  background-color: var(--upload-hover);
+}
+
+#uploadArea input {
+  display: none;
+}
+
+/* フッター */
+footer {
+  background: var(--panel);
+  color: var(--text);
+  font-weight: bold;
+  text-align: center;
+  width: 100%;
+  padding: 15px 0;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+}
+
+/* --- スマホ対応 --- */
+@media (max-width: 600px) {
+  header .photo-text {
+    font-size: 16px;
+  }
+  
+  header img {
+    width: 50px;
+  }
+
+  #uploadArea {
+    height: 100px;
+    font-size: 14px;
+    padding: 12px;
+  }
+
+  #gallery img {
+    max-width: 120px;
+  }
+
+  footer {
+    font-size: 14px;
+    padding: 12px 0;
+  }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="photo-text">Photo</div>
+  <img src="ロゴ.png" alt="ロゴ">
+</header>
+
+<div id="main">
+  <div id="gallery"></div>
+
+  <div id="uploadArea">
+    ドラッグ＆ドロップで画像をアップロード<br>またはクリックして選択
+    <input type="file" id="fileInput" multiple accept="image/*">
+  </div>
+</div>
+
+<footer>© 2020–2026 Yonome's</footer>
+
+<script>
+const uploadArea = document.getElementById('uploadArea');
+const fileInput = document.getElementById('fileInput');
+const gallery = document.getElementById('gallery');
+
+uploadArea.addEventListener('click', () => fileInput.click());
+
+uploadArea.addEventListener('dragover', (e) => {
+  e.preventDefault();
+  uploadArea.classList.add('hover');
+});
+
+uploadArea.addEventListener('dragleave', () => {
+  uploadArea.classList.remove('hover');
+});
+
+uploadArea.addEventListener('drop', (e) => {
+  e.preventDefault();
+  uploadArea.classList.remove('hover');
+  handleFiles(e.dataTransfer.files);
+});
+
+fileInput.addEventListener('change', () => handleFiles(fileInput.files));
+
+function handleFiles(files) {
+  for (const file of files) {
+    if (!file.type.startsWith('image/')) continue;
+    const reader = new FileReader();
+    reader.onload = e => {
+      const img = document.createElement('img');
+      img.src = e.target.result;
+      gallery.appendChild(img);
+    }
+    reader.readAsDataURL(file);
+  }
+}
+</script>
+
+</body>
+</html>
