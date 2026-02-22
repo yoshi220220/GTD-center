@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GTD Center</title>
+
+<link rel="icon" href="fabicon.png" type="image/png">
+
+<style>
+:root {
+  --bg-image: url("線路2.jpg");
+  --text-color: rgb(252, 248, 248);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg-image: url("線路3.jpg");
+    --text-color: #fdfcfc;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: 'Merriweather', serif;
+  color: var(--text-color);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  overflow-x: hidden;
+  position: relative;
+  text-align: center;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background-image: var(--bg-image);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  z-index: -1;
+}
+
+/* ---------- Header ---------- */
+
+.header {
+  position: absolute;
+  top: 20px;
+  left: 0;
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  padding: 0 20px;
+  align-items: center;
+}
+
+.logo-container {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.logo-container img {
+  width: 50px;
+}
+
+.logo-container p {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: #fff;
+  opacity: 0.9;
+}
+
+.link-container {
+  display: flex;
+  gap: 18px;
+}
+
+.link-container a {
+  font-size: 18px;
+  color: #fff;
+  text-decoration: none;
+  font-weight: bold;
+  transition: 0.3s;
+}
+
+.link-container a:hover {
+  color: rgb(72,49,8);
+}
+
+/* ---------- Center ---------- */
+
+.center-title {
+  font-size: 38px;
+  letter-spacing: 2px;
+  margin-bottom: -5px;
+}
+
+/* ★ ここが変更ポイント ★ */
+.sub-title {
+  font-size: 20px;
+  margin-bottom: 40px;
+  opacity: 0.9;
+  transform: translateX(625px); /* ← 右へ平行移動 */
+}
+
+/* ---------- Button ---------- */
+
+.transport-btn {
+  position: fixed;
+  right: 30px;
+  bottom: 90px;
+  padding: 14px 24px;
+  border-radius: 30px;
+  background: #2074d4e0;
+  color: white;
+  font-weight: bold;
+  font-size: 16px;
+  text-decoration: none;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+  transition: background 0.3s, transform 0.2s;
+}
+
+.transport-btn:hover {
+  background: #155aa8;
+  transform: translateY(-4px);
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 768px) {
+
+  .header {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .center-title {
+    font-size: 26px;
+    padding: 0 20px;
+  }
+
+  .sub-title {
+    font-size: 16px;
+    margin-bottom: 30px;
+    transform: translateX(0);
+  }
+  .transport-btn {
+    right: 50%;
+    transform: translateX(50%);
+    bottom: 50px;
+    font-size: 14px;
+    padding: 12px 20px;
+  }
+
+  .transport-btn:hover {
+    transform: translateX(50%) translateY(-3px);
+  }
+
+  .logo-container p {
+    font-size: 18px;
+  }
+
+  .link-container a {
+    font-size: 16px;
+  }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="header">
+  <div class="logo-container">
+    <img src="ロゴ.png" alt="ロゴ">
+    <p>GTD Center</p>
+  </div>
+
+  <div class="link-container">
+    <a href="chat.html">chat</a>
+    <a href="news.html">news</a>
+    <a href="photo.html">photo</a>
+  </div>
+</div>
+
+<h1 class="center-title">Beyond the Tracks</h1>
+<h2 class="sub-title">---過去作品---</h2>
+
+<a href="https://yoshi220220.github.io/-yokosuka-train-app-/" 
+   target="_blank"
+   class="transport-btn">
+   横須賀市内交通系アプリ
+</a>
+
+</body>
+</html>

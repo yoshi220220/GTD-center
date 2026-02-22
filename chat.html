@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GTD Center</title>
+<link rel="icon" href="fabicon.png" type="image/png">
+
+<style>
+:root {
+  --bg: #0f172a;
+  --panel: #1e293b;
+  --user: #38bdf8;
+  --ai: #334155;
+  --text: #f1f5f9;
+  --subtext: #94a3b8;
+}
+
+
+body {
+  margin: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: url('黒い長方形.jpg') no-repeat center center;
+  background-size: cover;
+  color: var(--text);
+  font-family: 'Segoe UI', sans-serif;
+}
+
+.logo-container {
+  position: fixed;
+  top: 5px;
+  left: 70px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  z-index: 10;
+}
+
+.logo-container img { width: 60px; }
+
+header {
+  padding: 15px 20px;
+  background: var(--panel);
+  font-weight: bold;
+}
+
+#chat {
+  flex: 1;
+  padding: 20px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.message {
+  max-width: 70%;
+  padding: 12px 16px;
+  margin-bottom: 4px;
+  border-radius: 18px;
+  line-height: 1.5;
+  word-wrap: break-word;
+}
+
+.user {
+  align-self: flex-end;
+  background: var(--user);
+  color: white;
+  border-bottom-right-radius: 4px;
+}
+
+.ai {
+  align-self: flex-start;
+  background: var(--ai);
+  border-bottom-left-radius: 4px;
+}
+
+.read {
+  align-self: flex-end;
+  font-size: 12px;
+  color: var(--subtext);
+  margin-bottom: 10px;
+  margin-right: 8px;
+}
+
+#inputArea {
+  display: flex;
+  padding: 15px;
+  background: var(--panel);
+}
+
+input {
+  flex: 1;
+  padding: 12px;
+  border-radius: 20px;
+  border: 1px solid #ccc;
+  outline: none;
+}
+
+button {
+  margin-left: 10px;
+  padding: 12px 18px;
+  border: none;
+  border-radius: 20px;
+  background: #22d3ee;
+  font-weight: bold;
+  cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+
+<header>Chat AI</header>
+
+<div id="chat"></div>
+<div id="inputArea">
+  <input type="text" id="userInput" placeholder="メッセージを入力"
+    onkeydown="if(event.key==='Enter') sendMessage()">
+  <button onclick="sendMessage()">送信</button>
+</div>
+
+
+<script>
+
+const railwayData = {
+"京急の歴史": "京急は1898年に開業し、もともとは川崎から横浜方面を結ぶ鉄道としてスタートしました。",
+"東北新幹線": "東京～新青森を結ぶ新幹線路線で、国内最速の320km/hで運行しています。",
+"上越新幹線": "東京～新潟を結ぶ路線で、雪対策設備が充実しています。",
+"北陸新幹線": "東京～金沢を結ぶ路線で、白い車体と銅色ラインが特徴です。",
+"九州新幹線": "博多～鹿児島中央を結ぶ九州の主要新幹線です。",
+"山陽新幹線": "新大阪～博多を結ぶ路線で、東海道新幹線と直通運転しています。",
+"秋田新幹線": "盛岡～秋田を結ぶミニ新幹線方式の路線です。",
+"山形新幹線": "福島～新庄を結ぶミニ新幹線で「つばさ」が運行します。",
+"リニア中央新幹線": "超電導リニア方式で東京～名古屋間を建設中の高速鉄道です。",
+"はやて": "東北新幹線で運行される速達タイプの列車種別です。",
+"つばさ": "山形新幹線を走る列車名です。",
+"かがやき": "北陸新幹線の最速達タイプの列車です。",
+"さくら": "九州・山陽新幹線で運行される列車種別です。",
+"E6系": "秋田新幹線で使用される赤いボディの車両です。",
+"E7系": "北陸新幹線の主力車両で、和風デザインが特徴です。",
+"ドアチャイム": "列車のドア開閉時に鳴る案内音です。",
+"発車メロディ": "駅で列車発車時に流れる音楽です。",
+"グリーン車": "普通車より座席が広く快適な上級車両です。",
+"ローカル線": "地方を走る利用者の比較的少ない路線の総称です。",
+"車両基地": "車両の点検・整備・留置を行う施設です。",
+"連結運転": "複数の編成をつないで走る運転方法です。",
+"ワンマン運転": "運転士1人で行う運転方式です。",
+"吊り革": "立っている乗客がつかまるための設備です。",
+"優先席": "高齢者や妊婦などに配慮された座席です。",
+"回送列車": "乗客を乗せずに車両を移動させる列車です。",
+"終電": "その日の最終運行となる列車です。",
+"始発列車": "その日の最初に運行する列車です。",
+"高架線": "地面より高い位置に造られた線路です。",
+"地下鉄": "地下トンネルを中心に走る都市鉄道です。",
+"転車台": "蒸気機関車の向きを変えるための回転設備です。",
+"車掌": "列車内で案内や安全確認を行う乗務員です。"
+};
+
+let lastReadElement = null;
+
+function sendMessage() {
+  const input = document.getElementById("userInput");
+  const text = input.value.trim();
+  if (!text) return;
+
+  addMessage(text, "user");
+
+  const readDiv = document.createElement("div");
+  readDiv.className = "read";
+  readDiv.textContent = "";
+  document.getElementById("chat").appendChild(readDiv);
+  lastReadElement = readDiv;
+
+  input.value = "";
+
+  showThinking(() => {
+    let reply = "申し訳ありません。その情報は現在データベースにありません。";
+
+    for (let key in railwayData) {
+      if (text.includes(key)) {
+        reply = railwayData[key];
+      }
+    }
+
+    typeMessage(reply, "ai");
+
+    if (lastReadElement) {
+      lastReadElement.textContent = "既読";
+    }
+  });
+}
+
+function addMessage(text, cls) {
+  const chat = document.getElementById("chat");
+  const div = document.createElement("div");
+  div.className = "message " + cls;
+  div.textContent = text;
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function showThinking(callback) {
+  const chat = document.getElementById("chat");
+  const div = document.createElement("div");
+  div.className = "message ai";
+  div.textContent = "入力中...";
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+
+  setTimeout(() => {
+    chat.removeChild(div);
+    callback();
+  }, 800);
+}
+
+function typeMessage(text, cls) {
+  const chat = document.getElementById("chat");
+  const div = document.createElement("div");
+  div.className = "message " + cls;
+  chat.appendChild(div);
+
+  div.textContent = "";
+
+  let i = 0;
+  const interval = setInterval(() => {
+    div.textContent += text[i];
+    i++;
+    chat.scrollTop = chat.scrollHeight;
+    if (i >= text.length) clearInterval(interval);
+  }, 25);
+}
+
+window.onload = function() {
+  typeMessage("こんにちは。Chat AIです。鉄道の何について知りたいですか？", "ai");
+};
+
+</script>
+
+<div class="logo-container">
+  <img src="ロゴ.png" alt="ロゴ">
+</div>
+
+</body>
+</html>
